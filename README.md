@@ -2,11 +2,14 @@
 
 > Repo público que alimenta el **update checker in-game** de Phone Stories.
 > Clon local: `~/Proyectos/PhoneStories/Herramientas/phone-stories-meta` (SSH alias github-work).
-> El juego lee: `https://raw.githubusercontent.com/fedeps3/phone-stories-meta/main/version`
+> - **Builds ≥ 0.7.2** leen el meta desde Cloudflare (R2 + Worker): `https://ps-backend.mittian.workers.dev/meta/version`
+>   (y `/meta/overrides.json`, `/meta/remote_content.json`, `/meta/subscribers.json`, `/meta/assets/…`).
+> - Este repo en GitHub queda como **espejo para builds ≤ 0.7.1**, que tienen `raw.githubusercontent.com` clavado en `project.godot`.
+>   El juego viejo lee: `https://raw.githubusercontent.com/fedeps3/phone-stories-meta/main/version`
 
 ## Flujo estándar (el agente maneja esto, no Alex)
 
-Alex pasa el changelog en criollo → el agente edita `version`, commitea y pushea.
+Alex pasa el changelog en criollo → el agente edita `version`, commitea, pushea **y publica en Cloudflare**.
 Commit format: `release: X.Y.Z (public)` o `release: X.Y.Z (early access)`.
 
 ### 1. Early access en Patreon (pública no cambia)
@@ -29,6 +32,22 @@ Y aparte: Alex actualiza `application/config/version` en el juego antes de compi
 - Invariante: `latest_patreon >= latest_public` JAMÁS al revés.
 - No renombrar campos existentes (los viejos builds dependen de ellos).
 - Semver "X.Y.Z" — comparación numérica por componente.
+
+### 4. Publicar en Cloudflare (obligatorio: es lo que leen los builds ≥ 0.7.2)
+```bash
+python3 tools/publish_cloudflare.py          # --check para ver qué subiría
+```
+- Sube a R2 (`ps-remote-media/meta/…`) los 4 JSON + los assets que referencia `remote_content.json`
+  (13 objetos hoy) y al final verifica sha256 contra cada URL pública.
+- La copia de `remote_content.json` que va a Cloudflare reescribe las URLs de assets de
+  `raw.githubusercontent.com/.../assets/` a `https://ps-backend.mittian.workers.dev/meta/assets/…`;
+  **el archivo del repo no se toca** (el espejo GH sigue con URLs de GitHub para los builds viejos).
+- Credenciales: las lee de `~/.hermes/.env` si no están en el entorno (`CLOUDFLARE_API_TOKEN`,
+  `CLOUDFLARE_ACCOUNT_ID`); wrangler sale de `~/Proyectos/PhoneStories/Backend/node_modules/.bin/wrangler`.
+- Orden: commit+push a GitHub (espejo) → `publish_cloudflare.py` (CF, el que ve el build nuevo).
+  Si el release es sólo early access, igual se publica: el campo `latest_public` no cambia.
+- El Worker (`~/Proyectos/PhoneStories/Backend`) sirve `GET /meta/<archivo>` con `no-store` para
+  `version` (el aviso de update sale al toque, sin el cache de ~5 min de GitHub raw).
 
 ## Campos
 
