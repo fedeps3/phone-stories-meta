@@ -1,8 +1,8 @@
 {
-    "latest_public": "0.6.0",
-    "latest_patreon": "0.6.0",
+    "latest_public": "0.7.1",
+    "latest_patreon": "0.7.1",
     "url_public": "https://mittian.itch.io/my-phone-stories",
     "url_patreon": "https://www.patreon.com/c/Mittian",
-    "public_notes": "Alice's story is now split into chapters, and her new job route at the 24/7 Mart is in. New Alice scenes, forum posts and Vainly updates. New Alice art. Five new languages: German, Italian, French, Polish and Turkish.",
-    "patreon_notes": "Everything in the public build, plus Rae's reworked chapter and new Rae art."
+    "public_notes": "Christmas update (v0.7.1): winter theme for the phone and a new music app with background tracks. Navidad 2026 holiday short story, VN story map with reachable endings, remote codes and a credits screen. Also: VN scenes replayed from the Gallery of another POV now use your language.\nHotfix v0.7.1: VN scenes from another POV's gallery were showing in the wrong language; re-download to get the fix.",
+    "patreon_notes": "Everything in the public build, plus the premium stories (Rae, Cherry Lane, Rae Halloween and Rae's original story).\nHotfix v0.7.1: VN scenes replayed from the Gallery of another POV now use your language."
 }
